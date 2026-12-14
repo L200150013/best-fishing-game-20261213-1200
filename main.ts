@@ -1,4 +1,4 @@
-// Sunfall Lake — hand-in program (Node 22, standard library only).
+// Sunfall Lake — hand-in program: stages the game for judging (Node 22, stdlib only).
 //
 // The game itself is the static site in game/ beside this file: plain HTML
 // and ES modules a desktop browser runs offline, with no build step and no
