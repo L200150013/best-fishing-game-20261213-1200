@@ -1,230 +1,246 @@
-// fish.js — the fish of Lake Merriwa.
-// One job: know every species (where it lives, when it bites, what gear it
-// likes, how hard it fights) and draw each one so it reads as its species —
-// body shape, tail, stripes and belly colour, not a generic oval.
-// Fight AI lives here too: runs, dives and jumps while hooked.
+// fish.js — the six species of Sunfall Lake: their data (where and when they
+// bite, how hard they fight, what they are worth) and how each one is drawn.
+// Every species has its own silhouette and markings so a player can tell at a
+// glance what is swimming under the bobber before casting.
 
-export const SPECIES = {
-  bluegill: {
-    name: 'Bluegill', body: '#5d8a6a', belly: '#e8c96a', stripe: '#2f5d43',
-    len: 46, tall: 20, spots: ['dock', 'reeds'], times: ['dawn', 'noon', 'dusk'],
-    gears: ['worm', 'spinner'], minW: 0.1, maxW: 0.4, minV: 2, maxV: 5,
-    strength: 0.7, jumpy: 0.2, depth: [350, 440], rare: 0.30,
+export const SPECIES = [
+  {
+    id: 'perch', name: 'Yellow Perch', pattern: 'stripes',
+    body: '#e8b93c', belly: '#f7e3a1', fin: '#e06426', mark: '#4a5d23',
+    len: 0.62, depth: 0.34, kg: [0.3, 1.1], coinsPerKg: 22, strength: 0.55,
+    spots: { dock: 5, reeds: 4, deep: 1 }, times: { dawn: 3, noon: 5, dusk: 3 },
+    baits: { worm: 5, spinner: 2, fly: 1 },
   },
-  perch: {
-    name: 'Yellow Perch', body: '#c9a13b', belly: '#f2e3a0', stripe: '#5a4a1a',
-    len: 58, tall: 20, spots: ['dock', 'deep'], times: ['noon', 'dawn'],
-    gears: ['worm', 'spinner'], minW: 0.3, maxW: 0.8, minV: 4, maxV: 9,
-    strength: 0.9, jumpy: 0.3, depth: [380, 480], rare: 0.24,
+  {
+    id: 'sunfish', name: 'Pumpkin Sunfish', pattern: 'round',
+    body: '#e8842c', belly: '#f6c453', fin: '#2e7f86', mark: '#1d5c63',
+    len: 0.5, depth: 0.62, kg: [0.2, 0.8], coinsPerKg: 26, strength: 0.5,
+    spots: { dock: 3, reeds: 6, deep: 0 }, times: { dawn: 4, noon: 4, dusk: 2 },
+    baits: { worm: 4, spinner: 1, fly: 3 },
   },
-  bass: {
-    name: 'Largemouth Bass', body: '#4d7a45', belly: '#dfe8c8', stripe: '#2c4a26',
-    len: 84, tall: 26, spots: ['reeds', 'deep'], times: ['dawn', 'dusk'],
-    gears: ['spinner', 'fly'], minW: 0.8, maxW: 2.5, minV: 10, maxV: 25,
-    strength: 1.5, jumpy: 0.6, depth: [400, 520], rare: 0.18,
+  {
+    id: 'trout', name: 'Rainbow Trout', pattern: 'spots',
+    body: '#7fa8a0', belly: '#e8e4d2', fin: '#5d857c', mark: '#31473f',
+    len: 0.95, depth: 0.3, kg: [0.8, 2.6], coinsPerKg: 34, strength: 0.85,
+    spots: { dock: 2, reeds: 2, deep: 4 }, times: { dawn: 6, noon: 2, dusk: 5 },
+    baits: { worm: 1, spinner: 3, fly: 7 },
   },
-  trout: {
-    name: 'Rainbow Trout', body: '#7d94a6', belly: '#e8b7a0', stripe: '#c65a6e',
-    len: 72, tall: 22, spots: ['deep'], times: ['dawn'],
-    gears: ['fly', 'spinner'], minW: 0.5, maxW: 1.8, minV: 12, maxV: 22,
-    strength: 1.4, jumpy: 0.8, depth: [380, 470], rare: 0.16,
+  {
+    id: 'bass', name: 'Largemouth Bass', pattern: 'lateral',
+    body: '#5d8a3c', belly: '#dfe6b8', fin: '#44652b', mark: '#2c471c',
+    len: 1.0, depth: 0.38, kg: [1.0, 3.4], coinsPerKg: 36, strength: 1.0,
+    spots: { dock: 3, reeds: 5, deep: 2 }, times: { dawn: 4, noon: 3, dusk: 6 },
+    baits: { worm: 3, spinner: 6, fly: 1 },
   },
-  catfish: {
-    name: 'Channel Catfish', body: '#5a5a66', belly: '#cfc8bd', stripe: '#33333c',
-    len: 96, tall: 24, spots: ['dock'], times: ['dusk'],
-    gears: ['worm'], minW: 1.5, maxW: 4.0, minV: 15, maxV: 30,
-    strength: 1.9, jumpy: 0.1, depth: [480, 580], rare: 0.12,
+  {
+    id: 'pike', name: 'Northern Pike', pattern: 'pike',
+    body: '#6b7f35', belly: '#cfd6a4', fin: '#93a04b', mark: '#e6e9c8',
+    len: 1.55, depth: 0.24, kg: [2.0, 6.5], coinsPerKg: 42, strength: 1.35,
+    spots: { dock: 1, reeds: 3, deep: 5 }, times: { dawn: 5, noon: 2, dusk: 6 },
+    baits: { worm: 1, spinner: 7, fly: 0 },
   },
-  pike: {
-    name: 'Northern Pike', body: '#5f7d3a', belly: '#e6e2b8', stripe: '#d8d8a0',
-    len: 110, tall: 22, spots: ['reeds'], times: ['noon'],
-    gears: ['spinner'], minW: 2.0, maxW: 5.0, minV: 20, maxV: 40,
-    strength: 2.1, jumpy: 0.4, depth: [420, 540], rare: 0.10,
+  {
+    id: 'catfish', name: 'Channel Catfish', pattern: 'catfish',
+    body: '#5b6b7a', belly: '#c9d2d8', fin: '#46545f', mark: '#39464f',
+    len: 1.25, depth: 0.4, kg: [1.8, 7.0], coinsPerKg: 38, strength: 1.2,
+    spots: { dock: 2, reeds: 1, deep: 6 }, times: { dawn: 3, noon: 1, dusk: 7 },
+    baits: { worm: 7, spinner: 1, fly: 0 },
   },
-  walleye: {
-    name: 'Walleye', body: '#8a7a3a', belly: '#e8e0c0', stripe: '#4a3f1c',
-    len: 88, tall: 24, spots: ['deep'], times: ['dusk'],
-    gears: ['spinner'], minW: 1.0, maxW: 3.0, minV: 18, maxV: 35,
-    strength: 1.7, jumpy: 0.5, depth: [460, 580], rare: 0.10,
+  {
+    id: 'koi', name: 'Golden Koi', pattern: 'koi',
+    body: '#f2a81d', belly: '#ffe9b0', fin: '#f7c948', mark: '#fff6dd',
+    len: 1.1, depth: 0.42, kg: [1.5, 4.0], coinsPerKg: 160, strength: 1.05,
+    spots: { dock: 0, reeds: 1, deep: 2 }, times: { dawn: 2, noon: 1, dusk: 3 },
+    baits: { worm: 2, spinner: 1, fly: 2 }, rare: true,
   },
-  'golden-koi': {
-    name: 'Golden Koi', body: '#e8a020', belly: '#ffe9a8', stripe: '#fff3cf',
-    len: 66, tall: 24, spots: ['deep'], times: ['dusk'],
-    gears: ['fly'], minW: 0.5, maxW: 1.2, minV: 50, maxV: 80,
-    strength: 1.2, jumpy: 0.9, depth: [340, 420], rare: 0.05,
-  },
-};
+];
 
-/** Pick which species bites, given spot + time + gear. Weighted by `rare`. */
-export function pickSpecies(rng, spot, phase, gear) {
-  const pool = Object.entries(SPECIES).filter(([, s]) =>
-    s.spots.includes(spot) && s.times.includes(phase) && s.gears.includes(gear));
-  const list = pool.length > 0 ? pool : Object.entries(SPECIES).filter(([, s]) =>
-    s.spots.includes(spot) && s.times.includes(phase));
+export const speciesById = (id) => SPECIES.find((s) => s.id === id);
+
+// Pick which species bites, weighted by spot, time of day and bait. Lucky
+// bait multiplies the rare koi's weight. `rand` is a () => [0,1) function.
+export function pickSpecies(spot, time, bait, lucky, rand) {
   let total = 0;
-  for (const [, s] of list) total += s.rare;
-  let roll = rng() * total;
-  for (const [id, s] of list) {
-    roll -= s.rare;
-    if (roll <= 0) return id;
+  const weights = SPECIES.map((s) => {
+    let w = (s.spots[spot] || 0) * (s.times[time] || 0) * (s.baits[bait] || 0);
+    if (s.rare) w *= lucky ? 6 : 0.55;
+    total += w;
+    return w;
+  });
+  if (total <= 0) return SPECIES[0];
+  let roll = rand() * total;
+  for (let i = 0; i < SPECIES.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) return SPECIES[i];
   }
-  return list[list.length - 1][0];
+  return SPECIES[SPECIES.length - 1];
 }
 
-/** Roll this fish's weight and value inside its species range. */
-export function rollCatch(rng, id) {
-  const s = SPECIES[id];
-  const weight = s.minW + rng() * (s.maxW - s.minW);
-  const value = Math.round(s.minV + rng() * (s.maxV - s.minV));
-  return { id, name: s.name, weight: Math.round(weight * 10) / 10, value };
+export function rollWeight(species, rand) {
+  const [lo, hi] = species.kg;
+  // Skew small: most fish are modest, a heavy one is an event.
+  const kg = lo + (hi - lo) * Math.pow(rand(), 1.6);
+  return Math.round(kg * 10) / 10;
 }
 
-/** A hooked fish: position, stamina, distance to the angler, fight state. */
-export function createFish(rng, id, x, y) {
-  const s = SPECIES[id];
-  return {
-    id, spec: s, x, y,
-    baseY: y,
-    stamina: 100,
-    distance: 55 + rng() * 15,
-    runT: 0, runDir: 1, runDur: 0,
-    jumpT: -1, diveT: 0,
-    nextMove: 1.5 + rng() * 2.0,
-    wiggle: rng() * Math.PI * 2,
-  };
-}
-
-// Fight step. `reeling` is true while the player holds the reel key/button.
-// Returns events: 'jump' | 'run' | null, so the game can splash and play sound.
-export function updateFish(fish, dt, reeling, rng) {
-  const s = fish.spec;
-  fish.wiggle += dt * 9;
-  fish.nextMove -= dt;
-  let event = null;
-
-  if (fish.runT > 0) {
-    fish.runT -= dt;
-    fish.x += fish.runDir * 90 * s.strength * dt;
-    fish.y += 26 * dt;
-    if (fish.runT <= 0) fish.y = fish.baseY;
-  } else if (fish.jumpT >= 0) {
-    fish.jumpT -= dt;
-    const k = 1 - Math.abs(fish.jumpT - 0.35) / 0.35;
-    fish.y = fish.baseY - 46 * Math.max(0, k);
-    if (fish.jumpT < 0) fish.y = fish.baseY;
-  } else if (fish.nextMove <= 0) {
-    // Decide the next move: a run, a jump, or a dive-and-hold.
-    const roll = rng();
-    if (roll < 0.45) {
-      fish.runT = 0.8 + rng() * 0.7;
-      fish.runDur = fish.runT;
-      fish.runDir = rng() < 0.5 ? -1 : 1;
-      event = 'run';
-    } else if (roll < 0.45 + s.jumpy * 0.45) {
-      fish.jumpT = 0.7;
-      event = 'jump';
-    } else {
-      fish.diveT = 0.9 + rng() * 0.6;
-    }
-    fish.nextMove = 1.6 + rng() * 2.2;
-  }
-  if (fish.diveT > 0) {
-    fish.diveT -= dt;
-    fish.y = fish.baseY + 34 * Math.sin((fish.diveT / 1.2) * Math.PI);
-  }
-
-  // Stamina: reeling wears the fish down; slack lets it recover a little.
-  fish.stamina += reeling ? -9 * dt : 3.5 * dt;
-  fish.stamina = Math.max(0, Math.min(100, fish.stamina));
-  return event;
-}
-
-/** Draw one fish, side view, facing left or right. `t` is the clock (wiggle). */
-export function drawFish(ctx, fish, t, facing = 1) {
-  const s = fish.spec;
-  const L = s.len;
-  const Hh = s.tall;
-  const wag = Math.sin(fish.wiggle) * 0.22;
+// Draw one fish centred on (x, y), `size` px long, facing `dir` (1 = right).
+// `wiggle` bends the tail; `alpha` fades distant fish into the water.
+export function drawFish(ctx, sp, x, y, size, dir, wiggle, alpha = 1, silhouette = false) {
+  const L = size * sp.len;
+  const H = L * sp.depth;
+  const sway = Math.sin(wiggle) * H * 0.16;
   ctx.save();
-  ctx.translate(fish.x, fish.y);
-  ctx.scale(facing, 1);
-  ctx.rotate(wag * 0.35);
-  ctx.globalAlpha = 0.92;
+  ctx.translate(x, y);
+  ctx.scale(dir, 1);
+  ctx.globalAlpha = alpha;
+  const body = silhouette ? 'rgba(16,42,52,0.85)' : sp.body;
+  const belly = silhouette ? body : sp.belly;
+  const fin = silhouette ? body : sp.fin;
+  const mark = silhouette ? body : sp.mark;
 
-  // Tail fin.
-  ctx.fillStyle = s.body;
+  // Tail fin, forked, sweeping with the wiggle.
+  ctx.fillStyle = fin;
   ctx.beginPath();
   ctx.moveTo(-L * 0.42, 0);
-  ctx.lineTo(-L * 0.62, -Hh * 0.62 + wag * 8);
-  ctx.lineTo(-L * 0.62, Hh * 0.62 + wag * 8);
+  ctx.quadraticCurveTo(-L * 0.62, -H * 0.55 + sway, -L * 0.72, -H * 0.78 + sway);
+  ctx.quadraticCurveTo(-L * 0.6, sway * 0.6, -L * 0.58, sway * 0.5);
+  ctx.quadraticCurveTo(-L * 0.6, H * 0.4 + sway, -L * 0.7, H * 0.72 + sway);
+  ctx.quadraticCurveTo(-L * 0.58, H * 0.4 + sway * 0.7, -L * 0.42, H * 0.12);
   ctx.closePath();
   ctx.fill();
-
-  // Body: a smooth tapered silhouette.
-  ctx.beginPath();
-  ctx.moveTo(L * 0.5, 0);
-  ctx.bezierCurveTo(L * 0.32, -Hh * 0.62, -L * 0.18, -Hh * 0.55, -L * 0.44, 0);
-  ctx.bezierCurveTo(-L * 0.18, Hh * 0.55, L * 0.32, Hh * 0.62, L * 0.5, 0);
-  ctx.fill();
-
-  // Belly.
-  ctx.fillStyle = s.belly;
-  ctx.globalAlpha = 0.85;
-  ctx.beginPath();
-  ctx.moveTo(L * 0.42, Hh * 0.1);
-  ctx.bezierCurveTo(L * 0.2, Hh * 0.5, -L * 0.2, Hh * 0.48, -L * 0.38, Hh * 0.08);
-  ctx.bezierCurveTo(-L * 0.1, Hh * 0.3, L * 0.18, Hh * 0.32, L * 0.42, Hh * 0.1);
-  ctx.fill();
-  ctx.globalAlpha = 0.92;
-
-  // Species marks: vertical bars for perch/pike, lateral stripe for trout/koi.
-  ctx.fillStyle = s.stripe;
-  if (fish.id === 'perch' || fish.id === 'pike') {
-    for (let i = 0; i < 4; i += 1) {
-      const bx = L * 0.22 - i * L * 0.13;
-      ctx.globalAlpha = 0.55;
-      ctx.fillRect(bx - 3, -Hh * 0.42, 6, Hh * 0.8);
-    }
-    ctx.globalAlpha = 0.92;
-  } else if (fish.id === 'trout' || fish.id === 'golden-koi') {
-    ctx.globalAlpha = 0.75;
-    ctx.fillRect(-L * 0.34, -Hh * 0.12, L * 0.68, Hh * 0.2);
-    ctx.globalAlpha = 0.92;
-  } else if (fish.id === 'bass') {
-    ctx.globalAlpha = 0.6;
-    ctx.beginPath();
-    ctx.ellipse(0, -Hh * 0.05, L * 0.3, Hh * 0.14, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 0.92;
-  } else if (fish.id === 'catfish') {
-    // Whiskers.
-    ctx.strokeStyle = s.stripe;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(L * 0.48, -2);
-    ctx.quadraticCurveTo(L * 0.66, -8, L * 0.78, -14);
-    ctx.moveTo(L * 0.48, 3);
-    ctx.quadraticCurveTo(L * 0.66, 9, L * 0.76, 15);
-    ctx.stroke();
-  }
 
   // Dorsal fin.
-  ctx.fillStyle = s.body;
   ctx.beginPath();
-  ctx.moveTo(-L * 0.05, -Hh * 0.5);
-  ctx.quadraticCurveTo(L * 0.08, -Hh * 0.95, L * 0.2, -Hh * 0.48);
-  ctx.closePath();
+  ctx.moveTo(-L * 0.28, -H * 0.42);
+  ctx.quadraticCurveTo(-L * 0.02, -H * (sp.pattern === 'round' ? 0.95 : 0.78), L * 0.22, -H * 0.4);
+  ctx.quadraticCurveTo(-L * 0.05, -H * 0.3, -L * 0.28, -H * 0.42);
   ctx.fill();
+
+  // Body: a tapered oval, longer-nosed for the pike, blunt for the catfish.
+  const nose = sp.pattern === 'pike' ? 0.62 : sp.pattern === 'catfish' ? 0.46 : 0.5;
+  const grad = ctx.createLinearGradient(0, -H / 2, 0, H / 2);
+  grad.addColorStop(0, body);
+  grad.addColorStop(0.55, body);
+  grad.addColorStop(1, belly);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(L * nose, 0);
+  ctx.quadraticCurveTo(L * 0.34, -H * 0.58, -L * 0.05, -H * 0.5);
+  ctx.quadraticCurveTo(-L * 0.4, -H * 0.34 + sway * 0.4, -L * 0.46, sway * 0.5);
+  ctx.quadraticCurveTo(-L * 0.4, H * 0.36 + sway * 0.4, -L * 0.02, H * 0.5);
+  ctx.quadraticCurveTo(L * 0.32, H * 0.56, L * nose, 0);
+  ctx.fill();
+
+  // Markings, clipped to the body.
+  if (!silhouette) {
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = mark;
+    if (sp.pattern === 'stripes') {
+      for (let i = 0; i < 6; i++) {
+        const bx = L * (0.3 - i * 0.13);
+        ctx.beginPath();
+        ctx.ellipse(bx, 0, L * 0.035, H * 0.55, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (sp.pattern === 'spots' || sp.pattern === 'pike') {
+      // Deterministic speckle so a fish keeps its spots frame to frame.
+      let seed = sp.id.length * 977 + Math.round(L);
+      const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+      const n = sp.pattern === 'pike' ? 26 : 42;
+      for (let i = 0; i < n; i++) {
+        const sx = -L * 0.42 + rnd() * L * 0.85;
+        const sy = (rnd() - 0.5) * H * 0.8;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, L * 0.011, H * 0.045, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (sp.pattern === 'spots') {
+        ctx.fillStyle = 'rgba(226,110,140,0.75)';
+        ctx.fillRect(-L * 0.46, -H * 0.1, L * 0.95, H * 0.2);
+      }
+    } else if (sp.pattern === 'lateral') {
+      ctx.beginPath();
+      ctx.ellipse(-L * 0.02, -H * 0.02, L * 0.44, H * 0.11, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (sp.pattern === 'round') {
+      ctx.fillStyle = 'rgba(46,127,134,0.55)';
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.ellipse(L * (0.22 - i * 0.16), 0, L * 0.03, H * 0.5, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#17323a';
+      ctx.beginPath();
+      ctx.ellipse(L * 0.34, -H * 0.08, L * 0.07, H * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (sp.pattern === 'koi') {
+      ctx.fillStyle = sp.mark;
+      const patches = [[0.28, -0.12, 0.1], [0.02, 0.14, 0.12], [-0.26, -0.1, 0.09], [-0.05, -0.28, 0.08], [0.14, 0.3, 0.07]];
+      for (const [px, py, pr] of patches) {
+        ctx.beginPath();
+        ctx.ellipse(L * px, H * py, L * pr * 0.6, H * pr, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Pectoral fin, flapping gently.
+  ctx.fillStyle = fin;
+  ctx.save();
+  ctx.translate(L * 0.16, H * 0.18);
+  ctx.rotate(0.5 + Math.sin(wiggle * 1.7) * 0.35);
+  ctx.beginPath();
+  ctx.ellipse(-L * 0.07, 0, L * 0.11, H * 0.14, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Gill curve and mouth.
+  ctx.strokeStyle = silhouette ? body : 'rgba(20,40,40,0.45)';
+  ctx.lineWidth = Math.max(1.5, H * 0.045);
+  ctx.beginPath();
+  ctx.arc(L * (sp.pattern === 'pike' ? 0.42 : 0.3), 0, H * 0.42, -1.1, 1.1);
+  ctx.stroke();
+  ctx.beginPath();
+  if (sp.pattern === 'pike') {
+    ctx.moveTo(L * 0.62, H * 0.02);
+    ctx.quadraticCurveTo(L * 0.44, H * 0.16, L * 0.34, H * 0.1);
+  } else if (sp.pattern === 'lateral') {
+    ctx.moveTo(L * 0.5, -H * 0.05);
+    ctx.quadraticCurveTo(L * 0.36, H * 0.28, L * 0.28, H * 0.22);
+  } else {
+    ctx.moveTo(L * nose, H * 0.04);
+    ctx.quadraticCurveTo(L * (nose - 0.1), H * 0.18, L * (nose - 0.16), H * 0.1);
+  }
+  ctx.stroke();
+
+  // Catfish whiskers.
+  if (sp.pattern === 'catfish') {
+    ctx.strokeStyle = silhouette ? body : '#2e3a42';
+    ctx.lineWidth = Math.max(1.5, H * 0.05);
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(L * 0.44, H * 0.1 * s);
+      ctx.quadraticCurveTo(L * 0.62, H * 0.3 * s, L * 0.78, H * 0.42 * s + Math.sin(wiggle + s) * 3);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(L * 0.42, H * 0.16 * s);
+      ctx.quadraticCurveTo(L * 0.56, H * 0.42 * s, L * 0.66, H * 0.58 * s);
+      ctx.stroke();
+    }
+  }
 
   // Eye.
-  ctx.fillStyle = '#101418';
-  ctx.beginPath();
-  ctx.arc(L * 0.36, -Hh * 0.12, 2.6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(L * 0.37, -Hh * 0.16, 1, 0, Math.PI * 2);
-  ctx.fill();
-
+  if (!silhouette) {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(L * (sp.pattern === 'pike' ? 0.47 : 0.36), -H * 0.14, Math.min(7.5, Math.max(2.5, H * 0.085)), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#14202a';
+    ctx.beginPath();
+    ctx.arc(L * (sp.pattern === 'pike' ? 0.49 : 0.38), -H * 0.14, Math.min(5, Math.max(1.4, H * 0.05)), 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }

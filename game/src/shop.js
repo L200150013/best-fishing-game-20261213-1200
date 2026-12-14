@@ -1,82 +1,27 @@
-// shop.js — the day log and the tackle shop.
-// One job: turn a day of fishing into numbers the player can feel. Every
-// catch lands in the day log (species, weight, value); the log totals the day;
-// the shop spends the coins on gear that changes what bites next.
+// shop.js — tackle the coins can buy, and the rotating daily quests. Gear
+// genuinely changes the cast: bait picks the depth and the species table,
+// the strong line forgives a heavier hand on the reel.
 
-export const GEAR = {
-  worm: { name: 'Worm Bait', desc: 'Shallow. Patient fish.', price: 0, depth: 'shallow' },
-  spinner: { name: 'Spinner Lure', desc: 'Mid-depth. Flashy, bold fish.', price: 25, depth: 'mid' },
-  fly: { name: 'Fly Kit', desc: 'Surface. Dawn & dusk risers.', price: 40, depth: 'surface' },
+export const BAITS = {
+  worm: { label: 'Worm', depth: 0.78, maxCast: 0.72, blurb: 'sinks deep · catfish' },
+  spinner: { label: 'Spinner', depth: 0.45, maxCast: 1.0, blurb: 'casts far · pike & bass' },
+  fly: { label: 'Dry Fly', depth: 0.1, maxCast: 0.6, blurb: 'floats · trout rise' },
 };
 
-export const SHOP_ITEMS = [
-  {
-    id: 'spinner', kind: 'gear', name: 'Spinner Lure', price: 25,
-    desc: 'Mid-depth lure. Bass, pike and walleye strike it.',
-  },
-  {
-    id: 'fly', kind: 'gear', name: 'Fly Kit', price: 40,
-    desc: 'Surface flies. Trout and the Golden Koi rise for these.',
-  },
-  {
-    id: 'line', kind: 'upgrade', name: 'Stronger Line', price: 30,
-    desc: 'Snaps at 125 tension instead of 100. Reel harder.',
-  },
-  {
-    id: 'bait', kind: 'consumable', name: 'Lucky Bait x3', price: 15,
-    desc: 'Next 3 bites come twice as fast.',
-  },
+export const GEAR = [
+  { id: 'spinner', name: 'Spinner Lure', price: 40, desc: 'Far casts, mid-water', kind: 'bait' },
+  { id: 'fly', name: 'Dry Fly', price: 70, desc: 'Surface casts for trout', kind: 'bait' },
+  { id: 'line', name: 'Strong Line', price: 60, desc: 'Tension rises 40% slower', kind: 'upgrade' },
+  { id: 'lucky', name: 'Lucky Bait', price: 90, desc: 'Golden koi bite far more', kind: 'upgrade' },
 ];
 
-/** Buy an item. Returns { ok, reason } and mutates the state in place. */
-export function buyItem(state, id) {
-  const item = SHOP_ITEMS.find((i) => i.id === id);
-  if (!item) return { ok: false, reason: 'no such item' };
-  if (item.kind === 'gear' && state.ownedGear.includes(id)) {
-    return { ok: false, reason: 'already owned' };
-  }
-  if (item.kind === 'upgrade' && state.strongLine) {
-    return { ok: false, reason: 'already owned' };
-  }
-  if (state.coins < item.price) return { ok: false, reason: 'not enough coins' };
-  state.coins -= item.price;
-  if (item.kind === 'gear') {
-    state.ownedGear.push(id);
-    state.gear = id;
-  } else if (item.kind === 'upgrade') {
-    state.strongLine = true;
-  } else if (item.kind === 'consumable') {
-    state.luckyBait += 3;
-  }
-  return { ok: true, reason: '' };
-}
-
-/** Add a catch to the day log and the running totals. */
-export function logCatch(state, caught) {
-  state.log.push({
-    name: caught.name, weight: caught.weight, value: caught.value,
-    spot: state.spot, phase: state.phase,
-  });
-  state.dayValue += caught.value;
-  state.coins += caught.value;
-  state.caughtCount += 1;
-  if (!state.bestCatch || caught.value > state.bestCatch.value) {
-    state.bestCatch = { ...caught };
-  }
-}
-
-/** Close the day: keep coins and lifetime count, start a fresh log. */
-export function endDay(state) {
-  const summary = {
-    day: state.day, value: state.dayValue,
-    catches: state.caughtCount - state.dayStartCatches,
-    best: state.bestCatch,
-  };
-  state.day += 1;
-  state.dayValue = 0;
-  state.log = [];
-  state.dayStartCatches = state.caughtCount;
-  state.phase = 'dawn';
-  state.phaseT = 0;
-  return summary;
-}
+// Each quest: text for the panel, a test against a catch, a target count and
+// the coin reward. They rotate so there is always a next goal on the panel.
+export const QUESTS = [
+  { id: 'perch3', text: 'Catch 3 Yellow Perch', target: 3, reward: 60, test: (c) => c.species.id === 'perch' },
+  { id: 'heavy', text: 'Land a fish over 2.5 kg', target: 1, reward: 80, test: (c) => c.kg > 2.5 },
+  { id: 'dusk2', text: 'Catch 2 fish at dusk', target: 2, reward: 70, test: (c) => c.time === 'dusk' },
+  { id: 'deep2', text: 'Catch 2 fish in deep water', target: 2, reward: 70, test: (c) => c.spot === 'deep' },
+  { id: 'value', text: 'One catch worth 120+ coins', target: 1, reward: 90, test: (c) => c.value >= 120 },
+  { id: 'species', text: 'Catch 3 different species', target: 3, reward: 100, distinct: true },
+];
